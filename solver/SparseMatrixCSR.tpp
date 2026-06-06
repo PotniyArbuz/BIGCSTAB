@@ -121,9 +121,9 @@ std::vector<T> SparseMatrixCSR<T>::multiply(const std::vector<T> &v,
     Для маленьких систем параллелизм часто медленнее.
     Для твоего проекта n обычно большой, но порог всё равно полезен.
   */
-  if (n < 100000 || pool.get_num() <= 1) {
+  /*if (n < 100000 || pool.get_num() <= 1) {
     return multiply_sequential(v);
-  }
+  }*/
 
   std::vector<T> y(n, T{});
 

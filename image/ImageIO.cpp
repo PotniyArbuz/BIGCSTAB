@@ -1,6 +1,7 @@
 #include "ImageIO.h"
 
 #include <algorithm>
+#include <iostream>
 #include <stdexcept>
 #include <vector>
 
@@ -28,7 +29,6 @@ Image ImageIO::load(const std::string &filename) {
   int width = 0;
   int height = 0;
   int channels = 0;
-
   unsigned char *raw_data =
       stbi_load(filename.c_str(), &width, &height, &channels, 3);
 

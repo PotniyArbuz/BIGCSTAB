@@ -63,13 +63,13 @@ int main() {
     Image target = ImageIO::load("target.png");
     Image mask_image = ImageIO::load("mask.png");
 
-    Mask mask = MaskLoader::from_image(mask_image, 128.0);
+    Mask mask = MaskLoader::from_image(mask_image, 12.0);
 
     int offset_x = 0;
     int offset_y = 0;
 
-    double eps = 1e-6;
-    long long iter_max = 5000;
+    double eps = 1e-5;
+    long long iter_max = 10000;
 
     std::cout << "Building linear system...\n";
 

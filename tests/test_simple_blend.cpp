@@ -10,7 +10,7 @@ int main() {
     Image target = ImageIO::load("target.png");
     Image mask_image = ImageIO::load("mask.png");
 
-    Mask mask = MaskLoader::from_image(mask_image, 128.0);
+    Mask mask = MaskLoader::from_image(mask_image, 12.0);
 
     int offset_x = 0;
     int offset_y = 0;

@@ -54,10 +54,12 @@ int BiCGSTABSolver<T>::choose_thread_count(int requested_threads) const {
     return 4;
   }
 
+  return hc - 1;
+
   /*
     Для CSR SpMV максимум потоков часто хуже.
     По твоим тестам 4 потока уже быстрее 8 и быстрее hardware_concurrency - 1.
-  */
+  
   if (hc >= 8) {
     return 4;
   }
@@ -67,6 +69,7 @@ int BiCGSTABSolver<T>::choose_thread_count(int requested_threads) const {
   }
 
   return 1;
+  */
 }
 
 template <typename T>
@@ -77,7 +80,7 @@ void BiCGSTABSolver<T>::parallel_for(
     return;
   }
 
-  if (num_threads <= 1 || total_size < 100000) {
+  if (num_threads <= 1) {
     func(0, total_size);
     return;
   }
@@ -131,7 +134,7 @@ T BiCGSTABSolver<T>::scal_mul_parallel(const std::vector<T> &v,
 
   int size = static_cast<int>(v.size());
 
-  if (num_threads <= 1 || size < 100000) {
+  if (num_threads <= 1) {
     return scal_mul_sequential(v, u);
   }
 
