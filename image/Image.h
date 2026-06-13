@@ -2,6 +2,7 @@
 #define IMAGE_H
 
 #include "Pixel.h"
+
 #include <stdexcept>
 #include <vector>
 
@@ -22,6 +23,9 @@ public:
 
   Pixel get(int x, int y) const;
   void set(int x, int y, const Pixel &pixel);
+
+  const std::vector<Pixel> &pixels() const;
+  std::vector<Pixel> &pixels();
 };
 
 #endif

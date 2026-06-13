@@ -1,11 +1,11 @@
 #include "Image.h"
 
-Image::Image() : width(0), height(0) {}
+Image::Image() : width(0), height(0), data() {}
 
 Image::Image(int width_, int height_)
     : width(width_), height(height_), data(width_ * height_) {
-  if (width_ <= 0 || height_ <= 0) {
-    throw std::logic_error("Размеры изображения должны быть положительными!");
+  if (width_ < 0 || height_ < 0) {
+    throw std::logic_error("Image width and height must be non-negative!");
   }
 }
 
@@ -19,7 +19,7 @@ bool Image::inside(int x, int y) const {
 
 Pixel Image::get(int x, int y) const {
   if (!inside(x, y)) {
-    throw std::out_of_range("Координаты пикселя вне изображения!");
+    throw std::logic_error("Pixel coordinates are outside image!");
   }
 
   return data[y * width + x];
@@ -27,8 +27,12 @@ Pixel Image::get(int x, int y) const {
 
 void Image::set(int x, int y, const Pixel &pixel) {
   if (!inside(x, y)) {
-    throw std::out_of_range("Координаты пикселя вне изображения!");
+    throw std::logic_error("Pixel coordinates are outside image!");
   }
 
   data[y * width + x] = pixel;
 }
+
+const std::vector<Pixel> &Image::pixels() const { return data; }
+
+std::vector<Pixel> &Image::pixels() { return data; }

@@ -54,22 +54,7 @@ int BiCGSTABSolver<T>::choose_thread_count(int requested_threads) const {
     return 4;
   }
 
-  return hc - 1;
-
-  /*
-    Для CSR SpMV максимум потоков часто хуже.
-    По твоим тестам 4 потока уже быстрее 8 и быстрее hardware_concurrency - 1.
-  
-  if (hc >= 8) {
-    return 4;
-  }
-
-  if (hc >= 4) {
-    return 2;
-  }
-
-  return 1;
-  */
+  return hc;
 }
 
 template <typename T>
@@ -243,17 +228,6 @@ template <typename T> std::vector<T> BiCGSTABSolver<T>::solve() const {
 
     double beta = (rho / rho_old) * (alpha / w);
 
-    /*
-      Старый вариант делал 4 прохода:
-
-      wv = w * v
-      p_wv = p - wv
-      bp_wv = beta * p_wv
-      p = r + bp_wv
-
-      Новый вариант делает 1 проход:
-      p = r + beta * (p - w * v)
-    */
     parallel_for(pool, n, [&](int start, int end) {
       for (int i = start; i < end; ++i) {
         p[i] = r[i] + static_cast<T>(beta) * (p[i] - static_cast<T>(w) * v[i]);
@@ -270,9 +244,6 @@ template <typename T> std::vector<T> BiCGSTABSolver<T>::solve() const {
 
     alpha = rho / d;
 
-    /*
-      s = r - alpha * v
-    */
     parallel_for(pool, n, [&](int start, int end) {
       for (int i = start; i < end; ++i) {
         s[i] = r[i] - static_cast<T>(alpha) * v[i];
@@ -280,9 +251,6 @@ template <typename T> std::vector<T> BiCGSTABSolver<T>::solve() const {
     });
 
     if (norm_parallel(s, pool) / norm_b < eps) {
-      /*
-        x = x + alpha * p
-      */
       parallel_for(pool, n, [&](int start, int end) {
         for (int i = start; i < end; ++i) {
           x[i] += static_cast<T>(alpha) * p[i];
@@ -302,20 +270,6 @@ template <typename T> std::vector<T> BiCGSTABSolver<T>::solve() const {
 
     w = static_cast<double>(scal_mul_parallel(t, s, pool)) / d;
 
-    /*
-      Старый вариант делал несколько проходов:
-
-      ws = w * s
-      ap = alpha * p
-      x = x + ap
-      x = x + ws
-      wt = w * t
-      r = s - wt
-
-      Новый вариант делает 1 проход:
-      x = x + alpha * p + w * s
-      r = s - w * t
-    */
     parallel_for(pool, n, [&](int start, int end) {
       for (int i = start; i < end; ++i) {
         x[i] += static_cast<T>(alpha) * p[i] + static_cast<T>(w) * s[i];

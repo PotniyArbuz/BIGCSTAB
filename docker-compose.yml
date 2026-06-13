@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: image_editor_postgres
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: image_backend
+      POSTGRES_USER: image_user
+      POSTGRES_PASSWORD: image_pass
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U image_user -d image_backend" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+
+    container_name: image_editor_backend
+    restart: unless-stopped
+
+    environment:
+      DATABASE_URL: postgresql+psycopg://image_user:image_pass@postgres:5432/image_backend
+      POISSON_EXE: /app/poisson_editor
+
+    ports:
+      - "8000:8000"
+
+    volumes:
+      - backend_storage:/app/backend/storage
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: http://127.0.0.1:8000
+
+    container_name: image_editor_frontend
+    restart: unless-stopped
+
+    ports:
+      - "5173:80"
+
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  backend_storage:
